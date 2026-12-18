@@ -32,7 +32,7 @@ cd HardLock
 python -m venv .venv
 
 # Windows
-.venv\\Scripts\\activate
+.venv\Scripts\activate
 
 pip install -r requirements.txt
 python hardlock.py

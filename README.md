@@ -2,127 +2,69 @@
 
 # HardLock
 
-**Windows focus lock with a real countdown and no easy escape.**
+**A Windows focus-session utility with a fullscreen countdown and relaunch recovery.**
 
-Fullscreen timer · blocks common shortcuts · survives reboot · optional emergency password
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat-square&logo=windows&logoColor=white)]()
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Windows](https://img.shields.io/badge/Windows-10%2F11-blue.svg)]()
+*Set a focus window. Reduce easy distractions. Return when the countdown ends.*
 
 </div>
 
----
+## Overview
 
-### What it does
+HardLock is a local Windows utility for running a timed focus session. It displays a fullscreen countdown, blocks several common keyboard shortcuts during the session, and stores an end timestamp so it can restore the remaining session after relaunch.
 
-You set a duration (e.g. 1 hour). HardLock:
+## Features
 
-1. Goes **fullscreen** with a large countdown  
-2. Blocks the usual “get me out” keys (Alt+Tab, Win, Alt+F4, Ctrl+Esc, etc.)  
-3. Stays **topmost** and refuses normal close  
-4. Writes the **end timestamp** to disk so a restart/shutdown does **not** clear the session — on next login it comes back and continues until that time  
-5. Unlocks **only** when the timer hits zero (or emergency password if you enabled one at start)
+- Fullscreen, topmost countdown window.
+- Blocks selected common shortcuts during the focus session.
+- Persists the planned end time locally.
+- Can register a current-user startup entry to relaunch and restore an active session.
+- Optional emergency password configured before the session begins.
 
-Built for people who need a hard focus session and will otherwise cheat themselves.
-
----
-
-### Option chosen: emergency password (optional)
-
-| Mode | Behavior |
-|------|----------|
-| **Default (recommended)** | No unlock UI. Timer must finish. |
-| **Emergency password** | You set a password *before* lock. Only that password can unlock early. |
-
-There is **no** hidden “hold Esc 5 seconds” or “type unlock”. If you didn’t set a password, you wait.
-
----
-
-### Honest limits (read this)
-
-No user-mode app can promise **zero** bypass on Windows. A determined person with admin rights can always:
-
-- Boot **Safe Mode** / recovery and delete the state file or disable startup  
-- Use another admin account  
-- Hardware power-off long enough + offline system state (we minimize this; we can’t eliminate BIOS-level control)
-
-HardLock closes **casual** loopholes: Task Manager shortcuts, Alt+Tab, killing via normal UI, “just restart and it’s gone”, etc.  
-It is a **strong focus tool**, not a parental-control / kiosk security product and not malware-style persistence.
-
-If you need truly unbreakable lock-down, you need OS policy (assigned access, MDM, firmware), not a desktop app.
-
----
-
-### Quick start
+## Quick start
 
 ```bash
 git clone https://github.com/pratiksolanki8080-commits/HardLock
 cd HardLock
+python -m venv .venv
+
+# Windows
+.venv\\Scripts\\activate
+
 pip install -r requirements.txt
 python hardlock.py
 ```
 
-Or build a one-file exe (optional):
+Optional executable build:
 
 ```bash
 pip install pyinstaller
 pyinstaller --onefile --windowed --name HardLock hardlock.py
 ```
 
-Then run `dist/HardLock.exe`.
+## Session recovery model
 
-**First run tips**
-- Run as normal user is fine for focus use  
-- For reboot resume: allow the app to create a Startup entry (it will offer)  
-- Set emergency password only if you might need a real emergency exit  
+At session start, HardLock stores an end timestamp in the current user's local application data and may register a current-user startup entry. On a later launch, it checks whether the saved end time is still in the future and restores the remaining countdown.
 
----
+## Important limitations
 
-### Features vs typical “LockIn” apps
+HardLock is a personal focus aid, **not an unbreakable lock, kiosk system, or security boundary**.
 
-| Feature | HardLock |
-|---------|----------|
-| Fullscreen countdown | Yes |
-| Block Alt+Tab / Win / Alt+F4 / Ctrl+Esc | Yes |
-| No casual unlock button | Yes |
-| Persist across reboot (end time on disk + startup) | Yes |
-| Optional emergency password | Yes |
-| Clear “no admin = not unbreakable” honesty | Yes |
+A normal user-mode Windows application cannot guarantee that a determined user with administrator or recovery access cannot stop or remove it. Safe Mode, recovery tools, another administrator account, or changes to startup configuration may bypass the intended focus session.
 
----
+Use it only on a device and account you control. Do not rely on it to restrict another person's access or protect sensitive data.
 
-### How reboot resume works
+## Roadmap
 
-1. On lock start, HardLock writes `%LOCALAPPDATA%/HardLock/session.json` with `end_unix`  
-2. Registers a Current-User startup command to relaunch HardLock  
-3. On launch, if `end_unix` is still in the future → immediately re-enter lock for the remaining time  
-4. When time is up → delete session state and exit cleanly  
+- Add setup and recovery tests.
+- Improve multi-monitor behavior and accessibility.
+- Add a signed installer and release workflow.
+- Improve session-state validation and failure handling.
 
----
+## Author
 
-### Safety
+**Pratik Solanki** · [GitHub](https://github.com/pratiksolanki8080-commits) · [Email](mailto:pratiksolanki8080@gmail.com)
 
-- Only locks **your** session focus overlay; it does not encrypt files or change other users  
-- Emergency password is hashed (never stored plain)  
-- You can always recover via Safe Mode + deleting the HardLock folder under LocalAppData if you brick yourself — by design for a self-focus tool  
-
----
-
-### Status
-
-- [x] Fullscreen UI + countdown  
-- [x] Low-level-ish hotkey blocking (Windows)  
-- [x] Session persistence + startup resume  
-- [x] Optional emergency password  
-- [ ] Installer / signed release  
-- [ ] Multi-monitor polish  
-
----
-
-<div align="center">
-
-**Pratik Solanki** · Built for hard focus  
-
-**Set the time. Walk away. Come back when it’s done.**
-
-</div>
